@@ -177,7 +177,7 @@ Item {
 
 	SettingsPanel {
 		id: settingsPanel
-		onClosed: root.mode = "QUICKBAR"
+		onClosed: root.mode = "DEFAULT"
 	}
 
 	SearchInput {
@@ -202,7 +202,28 @@ Item {
 		Behavior on opacity { PropertyAnimation {} }
 	}
 
-	// Bottom-left controls: hamburger (open settings) on top, view grid below.
+	Rectangle {
+        anchors { left: parent.left; top: parent.top; leftMargin: 12*rootStyle.scale; topMargin: rootStyle.safeTopMargin + 14*rootStyle.scale }
+        visible: root.mode === "DEFAULT" && !stellarium.hasSelectedObject
+        width: 48*rootStyle.scale; height: width; radius: width/2; color: "#77101c2c"
+        Column {
+            anchors.centerIn: parent; spacing: 4*rootStyle.scale
+            Repeater { model: 3; Rectangle { width: 22*rootStyle.scale; height: 2*rootStyle.scale; radius: height/2; color: "#e6efff" } }
+        }
+        MouseArea { anchors.fill: parent; onClicked: root.mode = "SETTINGS" }
+    }
+    Rectangle {
+        anchors { right: parent.right; top: parent.top; rightMargin: 12*rootStyle.scale; topMargin: rootStyle.safeTopMargin + 14*rootStyle.scale }
+        visible: root.mode === "DEFAULT" && !stellarium.hasSelectedObject
+        width: 48*rootStyle.scale; height: width; radius: width/2; color: "#77101c2c"
+        Rectangle {
+            x: 13*rootStyle.scale; y: x; width: 17*rootStyle.scale; height: width; radius: width/2
+            color: "transparent"; border.color: "#e6efff"; border.width: 2*rootStyle.scale
+        }
+        Rectangle { x: 26*rootStyle.scale; y: 30*rootStyle.scale; width: 10*rootStyle.scale; height: 2*rootStyle.scale; rotation: 45; color: "#e6efff" }
+        MouseArea { anchors.fill: parent; onClicked: root.mode = "QUICKBAR" }
+    }
+    // Bottom-left controls: hamburger (open settings) on top, view grid below.
 	// Both stay visible at the same time in all normal viewing modes.
 	Column {
 		id: bottomLeftControls
@@ -216,13 +237,7 @@ Item {
 			bottomMargin: rootStyle.safeBottomMargin
 		}
 
-		ImageButton {
-			source: "images/settings.png"
-			helpMessage: qsTr("Settings")
-			onClicked: {
-				root.mode = "SETTINGS"
-			}
-		}
+
 
 		ImageButton {
 			id: openQuickBarButton
