@@ -248,7 +248,7 @@ ZoneArray* ZoneArray::create(const QString& catalogFilePath, bool use_mmap)
 ZoneArray::ZoneArray(const QString& fname, QFile* file, int level, int mag_min)
 			: fname(fname), level(level), mag_min(mag_min), nr_of_stars(0), zones(Q_NULLPTR), file(file)
 {
-	nr_of_zones = static_cast<unsigned int>(StelGeodesicGrid::nrOfZones(level));
+	nr_of_zones = static_cast<unsigned int>(StelGeodesicGrid::nrOfZones(level)) + 1u; // Gaia global zone follows the grid cells.
 }
 
 bool ZoneArray::readFile(QFile& file, void *data, qint64 size)
