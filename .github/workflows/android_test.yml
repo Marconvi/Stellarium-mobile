@@ -1,28 +1,21 @@
 name: Android baseline APK
-
 on:
   push:
     branches: [android-modernization]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build-arm64:
     runs-on: ubuntu-22.04
     timeout-minutes: 45
-    env:
-      NDK_VERSION: '21.3.6528147'
-      ANDROID_PLATFORM: 'android-33'
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
-      - name: Install Android SDK packages
-        run: |
-          sdkmanager "platforms;$ANDROID_PLATFORM" "build-tools;33.0.2" "ndk;$NDK_VERSION"
-          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          persist-credentials: false
+      - run: |
+          sdkmanager 'platforms;android-33' 'build-tools;33.0.2' 'ndk;21.3.6528147'
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/21.3.6528147" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
@@ -31,28 +24,34 @@ jobs:
       - uses: jurplel/install-qt-action@v4
         with:
           version: '5.15.2'
-          host: linux
           target: android
           arch: android
           cache: true
-      - name: Configure and compile legacy baseline for ARM64
+      - name: Build ARM64
         run: |
           qmake -v
-          qmake stellariumMobile.pro ANDROID_ABIS=arm64-v8a
-          make -j2
-          make install INSTALL_ROOT=android-build
+          qmake stellariumMobile.pro ANDROID_ABIS=arm64-v8a ANDROID_PLATFORM=android-33
+          make -j$(nproc)
+          make install INSTALL_ROOT="$PWD/android-build"
           json=$(find . -maxdepth 1 -name '*deployment-settings.json' -print -quit)
           test -n "$json"
-          androiddeployqt --input "$json" --output android-build --android-platform "$ANDROID_PLATFORM" --jdk "$JAVA_HOME" --gradle
-      - name: Inspect APK metadata and verify ARM64 library
+          androiddeployqt --input "$json" --output android-build --android-platform android-33 --jdk "$JAVA_HOME" --gradle
+      - name: Verify APK signature, ARM64 and checksum
         run: |
-          apk=$(find android-build -name '*.apk' -print -quit)
-          test -n "$apk"
-          "$ANDROID_HOME/build-tools/33.0.2/aapt" dump badging "$apk"
-          unzip -l "$apk" | grep 'lib/arm64-v8a/'
+          apk=$(find android-build/build/outputs/apk -name '*debug.apk' -print -quit)
+          mkdir out
+          cp "$apk" out/planetario-arm64-debug.apk
+          cd out
+          bt="$ANDROID_HOME/build-tools/33.0.2"
+          "$bt/apksigner" verify --verbose *.apk
+          "$bt/aapt" dump badging *.apk > metadata.txt
+          grep 'native-code:.*arm64-v8a' metadata.txt
+          unzip -Z1 *.apk > files.txt
+          grep 'lib/arm64-v8a/libstellariumMobile' files.txt
+          sha256sum *.apk | tee SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: android-arm64-baseline-debug
-          path: android-build/**/outputs/apk/**/*.apk
+          path: out/
           if-no-files-found: error
           retention-days: 7
