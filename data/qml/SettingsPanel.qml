@@ -21,10 +21,12 @@ import QtQuick 2.2
 
 StelDialog {
 	id: root
-	title: qsTr("Settings")
-	width: rootStyle.niceMenuWidth
+	title: qsTr("Menú")
+	width: Math.min(parent.width * 0.82, 350 * rootStyle.scale)
 	height: childrenRect.height
-	Column {
+	Rectangle { width: parent.width; height: rows.height; color: "#f218222f" }
+    Column {
+        id: rows
 		width: parent.width
 		Repeater {
 			model: settingsModel
@@ -39,35 +41,32 @@ StelDialog {
 	ListModel {
 		id: settingsModel
 		ListElement {
-			title: QT_TR_NOOP("Date and Time")
+			title: QT_TR_NOOP("Fecha y hora")
 			page: "TimeDialog.qml"
 		}
 		ListElement {
-			title: QT_TR_NOOP("Landscape")
+			title: QT_TR_NOOP("Paisaje")
 			page: "LandscapesDialog.qml"
 		}
 		ListElement {
-			title: QT_TR_NOOP("Location")
+			title: QT_TR_NOOP("Ubicación")
 			page: "LocationDialog.qml"
         }
         ListElement {
-            title: QT_TR_NOOP("View")
+            title: QT_TR_NOOP("Vista del cielo")
             page: "ViewDialog.qml"
         }
 		ListElement {
-			title: QT_TR_NOOP("Starlore")
+			title: QT_TR_NOOP("Culturas del cielo")
 			page: "StarloreDialog.qml"
 		}
 		ListElement {
-			title: QT_TR_NOOP("Advanced")
+			title: QT_TR_NOOP("Ajustes avanzados")
 			page: "AdvancedDialog.qml"
 		}
-        ListElement {
-            title: QT_TR_NOOP("★商店★")
-            page: "StoreDialog.qml"
-        }
+        
 		ListElement {
-			title: QT_TR_NOOP("About")
+			title: QT_TR_NOOP("Acerca de")
 			page: "AboutDialog.qml"
 		}
 	}
