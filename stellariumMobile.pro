@@ -39,8 +39,9 @@ android {
 	QT += androidextras
 	ANDROID_PACKAGE_SOURCE_DIR = $$PWD/android
 	ANDROID_PACKAGE = org.ultrapre.stellariummobile
-        ANDROID_MINIMUM_VERSION = 26
-        ANDROID_TARGET_VERSION = 26
+        ANDROID_MIN_SDK_VERSION = 26
+        # Keep this legacy baseline aligned with AndroidManifest.xml; raise the target after runtime/storage tests.
+        ANDROID_TARGET_SDK_VERSION = 28
 	ANDROID_APP_NAME = Stellarium Mobile
 
 	data_dir.source = mobileData/data
